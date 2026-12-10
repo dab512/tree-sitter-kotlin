@@ -1,0 +1,122 @@
+==================
+Single-line companion member
+==================
+class Host {
+    companion object { private fun id() = 1 }
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (companion_object
+        (class_body
+          (function_declaration
+            (modifiers
+              (visibility_modifier))
+            (identifier)
+            (function_value_parameters)
+            (function_body
+              (number_literal))))))))
+
+==================
+Soft keyword receiver after local declaration
+==================
+open class Host
+fun check() {
+    val open = Host()
+    open.toString()
+}
+
+---
+
+(source_file
+  (class_declaration
+    (modifiers
+      (inheritance_modifier))
+    (identifier))
+  (function_declaration
+    (identifier)
+    (function_value_parameters)
+    (function_body
+      (block
+        (property_declaration
+          (variable_declaration
+            (identifier))
+          (call_expression
+            (identifier)
+            (value_arguments)))
+        (call_expression
+          (navigation_expression
+            (identifier)
+            (identifier))
+          (value_arguments))))))
+
+==================
+Annotated setter after expression getter, then annotated new property
+==================
+class Journal {
+    var value: Int
+        get() = read { 0 }
+        @Suppress("unused") // keep setter metadata
+        set(value) = write { save(value) }
+
+    @Deprecated("old")
+    val old = 1
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (property_declaration
+        (variable_declaration
+          (identifier)
+          (user_type
+            (identifier)))
+        (getter
+          (function_body
+            (call_expression
+              (identifier)
+              (annotated_lambda
+                (lambda_literal
+                  (number_literal))))))
+        (setter
+          (modifiers
+            (annotation
+              (constructor_invocation
+                (user_type
+                  (identifier))
+                (value_arguments
+                  (value_argument
+                    (string_literal
+                      (string_content)))))))
+          (line_comment)
+          (identifier)
+          (function_body
+            (call_expression
+              (identifier)
+              (annotated_lambda
+                (lambda_literal
+                  (call_expression
+                    (identifier)
+                    (value_arguments
+                      (value_argument
+                        (identifier))))))))))
+      (property_declaration
+        (modifiers
+          (annotation
+            (constructor_invocation
+              (user_type
+                (identifier))
+              (value_arguments
+                (value_argument
+                  (string_literal
+                    (string_content)))))))
+        (variable_declaration
+          (identifier))
+        (number_literal)))))

@@ -156,6 +156,10 @@ bool tree_sitter_kotlin_external_scanner_scan(void *payload, TSLexer *lexer, con
 
         if (!saw_newline) {
             switch (lexer->lookahead) {
+                case '}':
+                    if (!valid_symbols[CLASS_MEMBER_SEMI]) return false;
+                    lexer->result_symbol = CLASS_MEMBER_SEMI;
+                    return true;
                 case '!':
                     skip(lexer);
                     goto continue_not_is_from_semi;
@@ -313,8 +317,13 @@ bool tree_sitter_kotlin_external_scanner_scan(void *payload, TSLexer *lexer, con
                 lexer->mark_end(lexer);
                 return true;
             case '@':
+                // After a getter the same newline can introduce an annotated setter
+                // or a new declaration. Let the grammar resolve that boundary.
+                if (valid_symbols[SET] && !valid_symbols[GET]) {
+                    return true;
+                }
                 if (valid_symbols[CONSTRUCTOR]) {
-                    while (!iswspace(lexer->lookahead)) {
+                    while (!lexer->eof(lexer) && !iswspace(lexer->lookahead)) {
                         skip(lexer);
                     }
                     while (iswspace(lexer->lookahead)) {
@@ -331,7 +340,7 @@ bool tree_sitter_kotlin_external_scanner_scan(void *payload, TSLexer *lexer, con
                 }
                 if (valid_symbols[GET] || valid_symbols[SET]) {
                     bool saw_paren = false;
-                    while ((saw_paren ? lexer->lookahead != '\n' : !iswspace(lexer->lookahead))) {
+                    while (!lexer->eof(lexer) && (saw_paren ? lexer->lookahead != '\n' : !iswspace(lexer->lookahead))) {
                         skip(lexer);
                         if (lexer->lookahead == '(') {
                             saw_paren = true;

@@ -55,6 +55,8 @@ module.exports = grammar({
     [$.class_modifier, $._reserved_identifier],
     [$.platform_modifier, $._reserved_identifier],
     [$.property_modifier, $._reserved_identifier],
+    [$.property_declaration],
+    [$.inheritance_modifier, $._reserved_identifier],
 
     [$.explicit_delegation, $.expression],
     [$.qualified_identifier],
@@ -173,7 +175,7 @@ module.exports = grammar({
       optional($.class_body),
     )),
 
-    property_declaration: $ => prec.right(seq(
+    property_declaration: $ => seq(
       optional($.modifiers),
       choice('val', 'var'),
       optional($.type_parameters),
@@ -186,10 +188,10 @@ module.exports = grammar({
       )),
       optional(';'),
       optional(choice(
-        seq($.getter, optional($.setter)),
+        seq($.getter, optional(seq(optional($._class_member_semi), $.setter))),
         seq($.setter, optional($.getter)),
       )),
-    )),
+    ),
 
     type_alias: $ => prec.right(seq(
       optional($.modifiers),
@@ -1058,6 +1060,7 @@ module.exports = grammar({
         'get',
         'set',
         'operator',
+        'open',
         'value',
       ),
       $.identifier,
